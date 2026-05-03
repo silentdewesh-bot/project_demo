@@ -1,0 +1,1024 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Hash Converter</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f0f0f0; }
+        .container { max-width: 800px; margin: 0 auto; }
+        textarea { width: 100%; height: 100px; margin: 10px 0; padding: 10px; }
+        button { padding: 10px 20px; background: #4CAF50; color: white; border: none; cursor: pointer; }
+        .result { background: white; padding: 15px; margin: 10px 0; word-break: break-all; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Simple Text Hash Converter</h1>
+        <textarea id="input" placeholder="Enter text...">Hello World</textarea><br>
+        <select id="algorithm">
+            <option value="md5">MD5</option>
+            <option value="sha256">SHA-256</option>
+            <option value="sha1">SHA-1</option>
+        </select>
+        <button onclick="hashText()">Convert to Hash</button>
+        <div class="result" id="result">Hash will appear here</div>
+    </div>
+
+    <script>
+        async function hashText() {
+            const text = document.getElementById('input').value;
+            const algo = document.getElementById('algorithm').value;
+            
+            if (!text) {
+                document.getElementById('result').innerHTML = 'Please enter text';
+                return;
+            }
+            
+            try {
+                // Use Web Crypto API
+                const encoder = new TextEncoder();
+                const data = encoder.encode(text);
+                
+                let cryptoAlgo;
+                switch(algo) {
+                    case 'md5': cryptoAlgo = 'MD5'; break;
+                    case 'sha1': cryptoAlgo = 'SHA-1'; break;
+                    case 'sha256': cryptoAlgo = 'SHA-256'; break;
+                    default: cryptoAlgo = 'SHA-256';
+                }
+                
+                // Note: MD5 may not be supported in all browsers
+                const hashBuffer = await crypto.subtle.digest(cryptoAlgo, data);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+                
+                document.getElementById('result').innerHTML = `<strong>${algo.toUpperCase()} Hash:</strong><br>${hashHex}`;
+            } catch (error) {
+                // Simple fallback
+                let hash = 0;
+                for (let i = 0; i < text.length; i++) {
+                    hash = ((hash << 5) - hash) + text.charCodeAt(i);
+                    hash |= 0;
+                }
+                const simpleHash = Math.abs(hash).toString(16).padStart(8, '0');
+                document.getElementById('result').innerHTML = `<strong>Simple Hash (Fallback):</strong><br>${simpleHash}`;
+            }
+        }
+        
+        // Auto-hash on page load
+        window.onload = hashText;
+    </script>
+</body>
+</html> -->
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Little Boy Quiz App - Editable Presentation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #1a237e;
+            color: #333;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Presentation Container */
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Slides Container */
+        .slides-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.5s ease;
+        }
+
+        /* Individual Slide */
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: white;
+            padding: 40px 60px;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .slide.active {
+            opacity: 1;
+            z-index: 10;
+        }
+
+        /* Slide Header */
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #1a237e;
+            margin-bottom: 30px;
+        }
+
+        .slide-title {
+            font-size: 2.5rem;
+            color: #1a237e;
+            margin: 0;
+        }
+
+        .slide-number {
+            background: #1a237e;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* Slide Content */
+        .slide-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        /* Editable Content */
+        .editable {
+            outline: none;
+            padding: 2px;
+            border-bottom: 1px dashed #ccc;
+            min-height: 1.5em;
+        }
+
+        .editable:focus {
+            background: #f0f5ff;
+            border-bottom: 2px solid #1a237e;
+        }
+
+        /* Slide 1: Title Slide */
+        .title-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, #1a237e 0%, #311b92 100%);
+            color: white;
+        }
+
+        .title-slide .slide-header {
+            border-bottom: 3px solid #ffeb3b;
+        }
+
+        .title-slide .slide-title {
+            color: #ffeb3b;
+        }
+
+        .app-logo {
+            font-size: 5rem;
+            color: #ffeb3b;
+            margin-bottom: 30px;
+        }
+
+        .presenter-info {
+            position: absolute;
+            bottom: 40px;
+            left: 60px;
+            right: 60px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        /* Slide 2: Table of Contents */
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .toc-item {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #1a237e;
+            transition: transform 0.3s;
+        }
+
+        .toc-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .toc-number {
+            font-size: 2rem;
+            color: #1a237e;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .toc-title {
+            font-size: 1.4rem;
+            color: #311b92;
+            margin-bottom: 5px;
+        }
+
+        /* Slide 3: Project Overview */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-top: 4px solid #1a237e;
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            color: #1a237e;
+            margin-bottom: 15px;
+        }
+
+        /* Slide 4: Flowchart */
+        .flowchart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 30px 0;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .step-number {
+            background: #1a237e;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            background: #e8eaf6;
+            padding: 20px;
+            border-radius: 10px;
+            flex: 1;
+        }
+
+        .step-arrow {
+            text-align: center;
+            margin: 10px 0;
+            color: #1a237e;
+            font-size: 1.5rem;
+        }
+
+        /* Slide 5: Architecture */
+        .architecture-diagram {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .layer-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .layer-icon {
+            font-size: 2.5rem;
+            color: #1a237e;
+            margin-bottom: 15px;
+        }
+
+        /* Slide 6: Features */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 4px solid #1a237e;
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            color: #311b92;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .feature-title i {
+            margin-right: 10px;
+            color: #1a237e;
+        }
+
+        /* Slide 7: Code Structure */
+        .code-display {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+
+        .code-keyword { color: #66d9ef; }
+        .code-string { color: #e6db74; }
+        .code-function { color: #a6e22e; }
+        .code-comment { color: #75715e; }
+
+        /* Slide 8: Data Model */
+        .data-model {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 20px 0;
+        }
+
+        .model-diagram {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px dashed #1a237e;
+        }
+
+        /* Slide 9: UI Components */
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .component-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .component-icon {
+            font-size: 2.5rem;
+            color: #1a237e;
+            margin-bottom: 15px;
+        }
+
+        /* Slide 10: Implementation */
+        .implementation-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 20px 0;
+        }
+
+        .function-list {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        /* Slide 11: Demo Credentials */
+        .credentials-box {
+            background: linear-gradient(135deg, #1a237e 0%, #311b92 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin: 30px auto;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        .credential-item {
+            margin: 15px 0;
+            font-size: 1.2rem;
+        }
+
+        /* Slide 12: Technical Specs */
+        .specs-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .specs-table th {
+            background: #1a237e;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .specs-table td {
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .specs-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        /* Slide 13: Future Enhancements */
+        .enhancement-list {
+            background: #e8eaf6;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .enhancement-item {
+            margin: 15px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .enhancement-item:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #1a237e;
+            font-weight: bold;
+        }
+
+        /* Slide 14: Conclusion */
+        .conclusion-box {
+            background: linear-gradient(135deg, #1a237e 0%, #311b92 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin: 30px auto;
+            max-width: 800px;
+            text-align: center;
+        }
+
+        .key-points {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .point-card {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* Slide 15: Thank You */
+        .thank-you-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, #1a237e 0%, #311b92 100%);
+            color: white;
+        }
+
+        .contact-info {
+            position: absolute;
+            bottom: 40px;
+            left: 60px;
+            right: 60px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.3);
+        }
+
+        /* Navigation Controls */
+        .nav-controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: #1a237e;
+            color: white;
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .nav-btn:hover {
+            background: #311b92;
+            transform: scale(1.1);
+        }
+
+        .nav-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Slide Indicator */
+        .slide-indicator {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .indicator-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .indicator-dot.active {
+            background: #ffeb3b;
+            transform: scale(1.2);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .slide {
+                padding: 30px 40px;
+            }
+            
+            .toc-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .architecture-diagram {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                padding: 20px 30px;
+            }
+            
+            .slide-title {
+                font-size: 2rem;
+            }
+            
+            .presenter-info {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .nav-controls {
+                bottom: 20px;
+                right: 20px;
+            }
+            
+            .nav-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+        }
+
+        @media print {
+            .nav-controls, .slide-indicator {
+                display: none;
+            }
+            
+            .slide {
+                page-break-after: always;
+                opacity: 1 !important;
+                position: relative !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <!-- Navigation Controls -->
+        <div class="nav-controls">
+            <button class="nav-btn" id="prevBtn">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="nav-btn" id="nextBtn">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+
+        <!-- Slide Indicator -->
+        <div class="slide-indicator" id="slideIndicator">
+            <!-- Dots will be generated by JavaScript -->
+        </div>
+
+        <!-- Slides Container -->
+        <div class="slides-container" id="slidesContainer">
+            <!-- Slide 1: Title -->
+            <div class="slide active" id="slide1">
+                <div class="slide-header">
+                    <h1 class="slide-title editable" contenteditable="true">Little Boy Quiz App</h1>
+                    <div class="slide-number">1/15</div>
+                </div>
+                <div class="slide-content title-slide">
+                    <div class="app-logo">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h2 class="editable" contenteditable="true" style="font-size: 3rem; margin-bottom: 20px; color: #ffeb3b;">Interactive Quiz Application</h2>
+                    <div class="editable" contenteditable="true" style="font-size: 1.5rem; margin-bottom: 40px; max-width: 800px;">
+                        A comprehensive web-based quiz application with multiple topics, scoring system, and engaging user interface
+                    </div>
+                    <div class="presenter-info">
+                        <div class="info-item">
+                            <div class="editable" contenteditable="true">Presented By:</div>
+                            <div class="editable" contenteditable="true" style="font-weight: bold; color: #ffeb3b;">[Your Name]</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="editable" contenteditable="true">Student ID:</div>
+                            <div class="editable" contenteditable="true" style="font-weight: bold; color: #ffeb3b;">[Your ID]</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="editable" contenteditable="true">Date:</div>
+                            <div class="editable" contenteditable="true" style="font-weight: bold; color: #ffeb3b;">[Presentation Date]</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2: Table of Contents -->
+            <div class="slide" id="slide2">
+                <div class="slide-header">
+                    <h1 class="slide-title editable" contenteditable="true">Table of Contents</h1>
+                    <div class="slide-number">2/15</div>
+                </div>
+                <div class="slide-content">
+                    <div class="toc-grid">
+                        <div class="toc-item">
+                            <div class="toc-number">01</div>
+                            <div class="toc-title editable" contenteditable="true">Project Overview</div>
+                            <div class="editable" contenteditable="true">Introduction and objectives</div>
+                        </div>
+                        <div class="toc-item">
+                            <div class="toc-number">02</div>
+                            <div class="toc-title editable" contenteditable="true">System Architecture</div>
+                            <div class="editable" contenteditable="true">Technical structure and design</div>
+                        </div>
+                        <div class="toc-item">
+                            <div class="toc-number">03</div>
+                            <div class="toc-title editable" contenteditable="true">Application Flowchart</div>
+                            <div class="editable" contenteditable="true">User journey and navigation</div>
+                        </div>
+                        <div class="toc-item">
+                            <div class="toc-number">04</div>
+                            <div class="toc-title editable" contenteditable="true">Features Showcase</div>
+                            <div class="editable" contenteditable="true">Key functionalities and capabilities</div>
+                        </div>
+                        <div class="toc-item">
+                            <div class="toc-number">05</div>
+                            <div class="toc-title editable" contenteditable="true">Code Structure</div>
+                            <div class="editable" contenteditable="true">HTML, CSS, and JavaScript organization</div>
+                        </div>
+                        <div class="toc-item">
+                            <div class="toc-number">06</div>
+                            <div class="toc-title editable" contenteditable="true">Data Model</div>
+                            <div class="editable" contenteditable="true">Quiz structure and state management</div>
+                        </div>
+                        <div class="toc-item">
+                            <div class="toc-number">07</div>
+                            <div class="toc-title editable" contenteditable="true">UI Components</div>
+                            <div class="editable" contenteditable="true">Interface elements and design</div>
+                        </div>
+                        <div class="toc-item">
+                            <div class="toc-number">08</div>
+                            <div class="toc-title editable" contenteditable="true">Implementation Details</div>
+                            <div class="editable" contenteditable="true">Key functions and algorithms</div>
+                        </div>
+                        <div class="toc-item">
+                            <div class="toc-number">09</div>
+                            <div class="toc-title editable" contenteditable="true">Demo Credentials</div>
+                            <div class="editable" contenteditable="true">Login information for testing</div>
+                        </div>
+                        <div class="toc-item">
+                            <div class="toc-number">10</div>
+                            <div class="toc-title editable" contenteditable="true">Technical Specifications</div>
+                            <div class="editable" contenteditable="true">System requirements and statistics</div>
+                        </div>
+                        <div class="toc-item">
+                            <div class="toc-number">11</div>
+                            <div class="toc-title editable" contenteditable="true">Future Enhancements</div>
+                            <div class="editable" contenteditable="true">Roadmap and potential features</div>
+                        </div>
+                        <div class="toc-item">
+                            <div class="toc-number">12</div>
+                            <div class="toc-title editable" contenteditable="true">Conclusion</div>
+                            <div class="editable" contenteditable="true">Summary and key takeaways</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Project Overview -->
+            <div class="slide" id="slide3">
+                <div class="slide-header">
+                    <h1 class="slide-title editable" contenteditable="true">Project Overview</h1>
+                    <div class="slide-number">3/15</div>
+                </div>
+                <div class="slide-content">
+                    <div style="margin-bottom: 30px;">
+                        <h2 class="editable" contenteditable="true" style="color: #1a237e; margin-bottom: 15px;">Project Objective</h2>
+                        <p class="editable" contenteditable="true" style="font-size: 1.2rem; line-height: 1.6;">
+                            The Little Boy Quiz App is a fully responsive web application designed to provide an engaging quiz experience across multiple knowledge domains. 
+                            The application features a complete user journey with animations, authentication, and interactive quiz functionality.
+                        </p>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                            <h3 class="editable" contenteditable="true">Technology Stack</h3>
+                            <p class="editable" contenteditable="true">Pure HTML5, CSS3, and Vanilla JavaScript with no external dependencies.</p>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <h3 class="editable" contenteditable="true">Platform Support</h3>
+                            <p class="editable" contenteditable="true">Fully responsive design that works on desktop, tablet, and mobile devices.</p>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-question-circle"></i>
+                            </div>
+                            <h3 class="editable" contenteditable="true">Quiz Content</h3>
+                            <p class="editable" contenteditable="true">4 topics with 10 questions each (40 total questions).</p>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <h3 class="editable" contenteditable="true">Target Audience</h3>
+                            <p class="editable" contenteditable="true">Students, trivia enthusiasts, and knowledge testers.</p>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 30px; background: #f8f9fa; padding: 20px; border-radius: 10px;">
+                        <h3 class="editable" contenteditable="true" style="color: #1a237e; margin-bottom: 15px;">Key Features</h3>
+                        <ul style="margin-left: 20px; font-size: 1.1rem;">
+                            <li class="editable" contenteditable="true">Animated welcome screen with 8-second timer</li>
+                            <li class="editable" contenteditable="true">User authentication system</li>
+                            <li class="editable" contenteditable="true">Multiple quiz topics</li>
+                            <li class="editable" contenteditable="true">Real-time scoring system</li>
+                            <li class="editable" contenteditable="true">Performance feedback</li>
+                            <li class="editable" contenteditable="true">Responsive design</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: System Architecture -->
+            <div class="slide" id="slide4">
+                <div class="slide-header">
+                    <h1 class="slide-title editable" contenteditable="true">System Architecture</h1>
+                    <div class="slide-number">4/15</div>
+                </div>
+                <div class="slide-content">
+                    <div style="margin-bottom: 30px;">
+                        <h2 class="editable" contenteditable="true" style="color: #1a237e; margin-bottom: 15px;">Three-Tier Architecture</h2>
+                        <p class="editable" contenteditable="true" style="font-size: 1.2rem; line-height: 1.6;">
+                            The application follows a clean three-tier architecture pattern for separation of concerns and maintainability.
+                        </p>
+                    </div>
+
+                    <div class="architecture-diagram">
+                        <div class="layer-card">
+                            <div class="layer-icon">
+                                <i class="fas fa-paint-brush"></i>
+                            </div>
+                            <h3 class="editable" contenteditable="true">Presentation Layer</h3>
+                            <p class="editable" contenteditable="true">
+                                <strong>HTML & CSS</strong><br>
+                                UI rendering, animations, responsive design
+                            </p>
+                        </div>
+                        <div class="layer-card">
+                            <div class="layer-icon">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                            <h3 class="editable" contenteditable="true">Logic Layer</h3>
+                            <p class="editable" contenteditable="true">
+                                <strong>JavaScript</strong><br>
+                                Business logic, state management, event handling
+                            </p>
+                        </div>
+                        <div class="layer-card">
+                            <div class="layer-icon">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <h3 class="editable" contenteditable="true">Data Layer</h3>
+                            <p class="editable" contenteditable="true">
+                                <strong>quizData Object</strong><br>
+                                Question storage, user answers, session data
+                            </p>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 30px; background: #e8eaf6; padding: 20px; border-radius: 10px;">
+                        <h3 class="editable" contenteditable="true" style="color: #1a237e; margin-bottom: 15px;">Architecture Benefits</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div>
+                                <h4 class="editable" contenteditable="true">Separation of Concerns</h4>
+                                <p class="editable" contenteditable="true">Each layer has specific responsibilities, making the code more maintainable.</p>
+                            </div>
+                            <div>
+                                <h4 class="editable" contenteditable="true">Scalability</h4>
+                                <p class="editable" contenteditable="true">Easy to add new features or modify existing ones without affecting other layers.</p>
+                            </div>
+                            <div>
+                                <h4 class="editable" contenteditable="true">Testability</h4>
+                                <p class="editable" contenteditable="true">Each layer can be tested independently for better quality assurance.</p>
+                            </div>
+                            <div>
+                                <h4 class="editable" contenteditable="true">Reusability</h4>
+                                <p class="editable" contenteditable="true">Components can be reused across different parts of the application.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Application Flowchart -->
+            <div class="slide" id="slide5">
+                <div class="slide-header">
+                    <h1 class="slide-title editable" contenteditable="true">Application Flowchart</h1>
+                    <div class="slide-number">5/15</div>
+                </div>
+                <div class="slide-content">
+                    <div class="flowchart">
+                        <div class="flow-step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h3 class="editable" contenteditable="true">Welcome Screen</h3>
+                                <p class="editable" contenteditable="true">Animated title with 8-second loading timer</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step-arrow">↓</div>
+                        
+                        <div class="flow-step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h3 class="editable" contenteditable="true">Login Screen</h3>
+                                <p class="editable" contenteditable="true">Phone number and password authentication</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step-arrow">↓</div>
+                        
+                        <div class="flow-step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h3 class="editable" contenteditable="true">Topics Selection</h3>
+                                <p class="editable" contenteditable="true">Choose from 4 quiz categories</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step-arrow">↓</div>
+                        
+                        <div class="flow-step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h3 class="editable" contenteditable="true">Quiz Session</h3>
+                                <p class="editable" contenteditable="true">Answer 10 multiple-choice questions</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step-arrow">↓</div>
+                        
+                        <div class="flow-step">
+                            <div class="step-number">5</div>
+                            <div class="step-content">
+                                <h3 class="editable" contenteditable="true">Results Screen</h3>
+                                <p class="editable" contenteditable="true">Score display with performance feedback</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+                            <h3 class="editable" contenteditable="true" style="color: #1a237e; margin-bottom: 15px;">User Journey</h3>
+                            <p class="editable" contenteditable="true">
+                                The application guides users through a seamless journey from initial welcome to quiz completion, 
+                                with clear navigation and visual feedback at each step.
+                            </p>
+                        </div>
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+                            <h3 class="editable" contenteditable="true" style="color: #1a237e; margin-bottom: 15px;">Navigation Flow</h3>
+                            <p class="editable" contenteditable="true">
+                                Users can navigate between questions, review answers, and choose to retry quizzes or 
+                                select new topics after completion.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: Features Showcase -->
+            <div class="slide" id="slide6">
+                <div class="slide-header">
+                    <h1 class="slide-title editable" contenteditable="true">Features Showcase</h1>
+                    <div class="slide-number">6/15</div>
+                </div>
+                <div class="slide-content">
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <h3 class="feature-title"><i class="fas fa-tv"></i> <span class="editable" contenteditable="true">Welcome Animation</span></h3>
+                            <p class="editable" contenteditable="true">8-second animated welcome screen with loading progress bar</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3 class="feature-title"><i class="fas fa-sign-in-alt"></i> <span class="editable" contenteditable="true">User Authentication</span></h3>
+                            <p class="editable" contenteditable="true">Phone number and password login with validation</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3 class="feature-title"><i class="fas fa-th-large"></i> <span class="editable" contenteditable="true">Topic Selection</span></h3>
+                            <p class="editable" contenteditable="true">Interactive topic cards with hover effects</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3 class="feature-title"><i class="fas fa-question-circle"></i> <span class="editable" contenteditable="true">Quiz Interface</span></h3>
+                            <p class="editable" contenteditable="true">Clean question display with multiple-choice options</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3 class="feature-title"><i class="fas fa-chart-line"></i> <span class="editable" contenteditable="true">Real-time Scoring</span></h3>
+                            <p class="editable" contenteditable="true">Live score updates during quiz progression</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3 class="feature-title"><i class="fas fa-mobile-alt"></i> <span class="editable" contenteditable="true">Responsive Design</span></h3>
+                            <p class="editable" contenteditable="true">Adaptive layouts for all screen sizes</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3 class="feature-title"><i class="fas fa-check-circle"></i> <span class="editable" contenteditable="true">Visual Feedback</span

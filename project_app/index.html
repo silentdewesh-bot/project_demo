@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Little Boy Quiz | Smart Profile Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-wrapper">
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-crown"></i> PROFILE HUB</h3>
+            <button class="close-sidebar" id="closeSidebarBtn"><i class="fas fa-times-circle"></i></button>
+        </div>
+        <div class="profile-avatar-lg">
+            <i class="fas fa-user-graduate"></i>
+        </div>
+        <div class="profile-name-side" id="sidebarUserName">Little Scholar</div>
+        <div class="side-stat-item"><i class="fas fa-id-card"></i> <span id="sidebarPhone">+00 0000</span></div>
+        <div class="side-stat-item"><i class="fas fa-chart-line"></i> <span id="sidebarAccuracy">Accuracy: 0%</span></div>
+        <div class="side-stat-item"><i class="fas fa-star"></i> <span id="sidebarPoints">Total Points: 0</span></div>
+        <div class="side-stat-item"><i class="fas fa-trophy"></i> <span id="sidebarRank">Rank: Rookie</span></div>
+        <div class="side-stat-item"><i class="fas fa-check-circle"></i> <span id="sidebarTotalCorrect">✅ Total Correct: 0</span></div>
+        <div class="side-stat-item"><i class="fas fa-history"></i> Recent History</div>
+        <div id="historyListSidebar" class="history-list">
+            <div style="text-align:center; opacity:0.7;">No attempts yet</div>
+        </div>
+        <button class="logout-side-btn" id="sidebarLogoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+
+    <div class="main-content">
+        <div class="top-menu-bar" id="topMenuBar" style="display: none;">
+            <div class="menu-icon" id="threeDotMenuBtn">
+                <i class="fas fa-ellipsis-v"></i>
+            </div>
+        </div>
+
+        <div id="welcomeScreen" class="welcome-screen">
+            <h1 class="welcome-title">Little Boy</h1>
+            <p class="welcome-subtitle">Test your knowledge with our exciting quiz collection!</p>
+            <div class="background-image"></div>
+            <div class="loading-bar"><div class="loading-progress"></div></div>
+        </div>
+
+        <div id="loginScreen" class="login-screen" style="display:none;">
+            <h2 class="login-title">Login to Continue</h2>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label><i class="fas fa-phone"></i> Phone Number</label>
+                    <input type="tel" id="phone" placeholder="Enter your phone number" value="1">
+                </div>
+                <div class="input-group">
+                    <label><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" value="1">
+                </div>
+                <button type="submit" class="login-btn">Start Quiz</button>
+                <div class="error-message" id="errorMessage">Invalid phone or password. Try: 1 / 1</div>
+            </form>
+        </div>
+
+        <div id="mainAppArea" style="display:none;">
+            <div id="backButtonContainer" style="display: none;" class="back-button-wrapper">
+                <button class="back-home-btn" id="backToHomeBtn"><i class="fas fa-arrow-left"></i> Back to Topics</button>
+            </div>
+
+            <div id="topicsScreen" class="topics-screen">
+                <h2 class="topics-title">📚 Select a Quiz Topic</h2>
+                <div class="topics-grid" id="topicsGrid"></div>
+            </div>
+
+            <div id="quizScreen" class="quiz-screen" style="display:none;">
+                <div class="quiz-header">
+                    <div class="question-count">Question <span id="currentQuestion">1</span> of 10</div>
+                    <div class="score-display">Score: <span id="currentScore">0</span></div>
+                </div>
+                <div class="question-container">
+                    <div class="question-text" id="questionText"></div>
+                    <div class="options-container" id="optionsContainer"></div>
+                </div>
+                <div class="quiz-controls">
+                    <button class="quiz-btn prev-btn" id="prevBtn" disabled>Previous</button>
+                    <button class="quiz-btn next-btn" id="nextBtn">Next</button>
+                </div>
+            </div>
+
+            <div id="resultsScreen" class="results-screen" style="display:none;">
+                <h2 class="results-title">Quiz Completed!</h2>
+                <div class="final-score" id="finalScore">0/10</div>
+                <div class="results-message" id="resultsMessage"></div>
+                <div class="results-actions">
+                    <button class="action-btn retry-btn" id="retryBtn">Try Same Topic Again</button>
+                    <button class="action-btn new-topic-btn" id="newTopicBtn">Choose New Topic</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
