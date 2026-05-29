@@ -896,6 +896,23 @@ for i in range(1, num+1):
     generatetable(i)
 
 
+    ########## SIMPLE GAME TO GUSS THE NUMBER ##########
+import random
+n= random.randint(1, 100)
+a = -1
+gusses = 0
+while(a != n ):
+    
+    a = int(input("Gess the number:"))
+    if a > n:
+        print("lower number please")
+        gusses += 1
+    elif(a<n):
+        print("Higher number please")
+        gusses += 1
+print(f"you have the gusses the {n} in attempt:{gusses}")
+
+
 
 
 
@@ -968,3 +985,82 @@ for i in range(1, num+1):
 # done()
 
 
+'''
+
+########################. mega_project  ################################
+import webbrowser
+import pyttsx3
+import speech_recognition as sr
+import musiclibary
+from openai import OpenAI
+
+recongnize = sr.Recognizer()
+engin = pyttsx3.init()
+newsapi = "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"
+
+def speak(text):
+    engin.say(text)
+    engin.runAndWait()
+
+def aiprocess(command):
+    client = OpenAI(
+        base_url="https://integrate.api.nvidia.com/v1",
+        api_key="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",
+    )
+    completion = client.chat.completions.create(
+        model="meta/llama-3.1-8b-instruct",
+        messages=[
+            {
+                "role": "system",
+                "content": "You are a virtual assistence name jarvis, skilled in genaral task lile Alexa, siri and google."
+            },
+            {
+                "role": "user",
+                "content": command
+            }
+        ]
+    )
+    return (completion.choices[0].message.content)
+
+def processcommand(c):
+    if "open google" in c.lower():
+        webbrowser.open("https://www.google.com")
+    elif "open youtube" in c.lower():
+        webbrowser.open("https://www.youtube.com")
+    elif "open facebook" in c.lower():
+        webbrowser.open("https://www.facebook.com")
+    elif "open instagram" in c.lower():
+        webbrowser.open("https://www.instagram.com")
+    elif "open linkden" in c.lower():
+        webbrowser.open("https://www.linkden.com")
+    elif c.lower().startswith("play"):
+        song = c.lower().split(" ")[1]
+        link = musiclibary.music[song]
+        webbrowser.open(link)
+    else:
+        output = aiprocess(c)
+        speak(output)
+
+if __name__ == "__main__":
+    speak("Insilization jarvis....")
+    while True:
+        r = sr.Recognizer()
+        print("Reconizing....")
+        try:
+            with sr.Microphone() as source:
+                print("Listening....")
+                audio = r.listen(source, timeout=2, phrase_time_limit=1)
+
+            word = recongnize.recognize_google(audio)
+
+            if word.lower() == "jarvis":
+                speak("ya")
+                with sr.Microphone() as source:
+                    print("jarvis activate.....")
+                    audio = r.listen(source)
+                    command = recongnize.recognize_google(audio)
+                    processcommand(command)
+
+        except Exception as e:
+            print("error;{0}".format(e))             
+'''
